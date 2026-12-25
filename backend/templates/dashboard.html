@@ -1,6 +1,12 @@
 <h1>My Tasks</h1>
 
 
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p}}
+    <button type="submit">Add task</button>
+</form>
+
 <ul>
     {% for task in tasks %}
         <li> {{task.title}} - {{ task.get_status_display }} </li>

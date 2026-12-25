@@ -7,3 +7,4 @@ class TaskForm(forms.ModelForm):
         model = Task
         fields = ["title", "status"]
 
+
