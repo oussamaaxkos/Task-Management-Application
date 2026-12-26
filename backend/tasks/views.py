@@ -36,7 +36,7 @@ def update_status(request, task_id):
         task.save()
     return redirect("dashboard")
 
-@login_required(login_url="/admin/login/")
+@login_required
 @require_POST
 def delete_task(request, task_id):
     task = get_object_or_404(Task, id=task_id, owner=request.user)

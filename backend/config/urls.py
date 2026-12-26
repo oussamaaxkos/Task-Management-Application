@@ -19,9 +19,12 @@ from django.urls import path
 
 from tasks.views import dashboard, update_status, delete_task
 
+from django.urls import include, path
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", dashboard, name="dashboard"),
     path("tasks/<int:task_id>/status/", update_status, name="update_status"),
     path("task/<int:task_id>/delete/", delete_task, name="delet_task"),
+    path("accounts/", include("accounts.urls")),
 ]
