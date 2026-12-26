@@ -17,9 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from tasks.views import dashboard
+from tasks.views import dashboard, update_status, delete_task
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", dashboard, name="dashboard"),
+    path("tasks/<int:task_id>/status/", update_status, name="update_status"),
+    path("task/<int:task_id>/delete/", delete_task, name="delet_task"),
 ]
