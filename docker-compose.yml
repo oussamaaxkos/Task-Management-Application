@@ -2,6 +2,7 @@ services:
   db:
     image: postgres:17
     env_file: .env
+    restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -13,18 +14,18 @@ services:
   web:
     build: ./backend
     env_file: .env
-    volumes:
-      - static_data:/app/staticfiles
     environment:
       POSTGRES_HOST: db
-    ports:
-      - "8001:8001"
+    restart: unless-stopped
+    volumes:
+      - static_data:/app/staticfiles
     depends_on:
       db:
         condition: service_healthy
-  
+
   nginx:
     image: nginx:stable-alpine
+    restart: unless-stopped
     ports:
       - "80:80"
     volumes:
@@ -32,6 +33,7 @@ services:
       - static_data:/static:ro
     depends_on:
       - web
+
 volumes:
   postgres_data:
   static_data:
