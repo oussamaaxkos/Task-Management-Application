@@ -1,16 +1,24 @@
-<h1>My Tasks</h1>
-
-
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p}}
-    <button type="submit">Add task</button>
-</form>
-
 <ul>
-    {% for task in tasks %}
-        <li> {{task.title}} - {{ task.get_status_display }} </li>
-    {% empty %}
-      <li>No tasks yet.</li>
-    {% endfor %}
+  {% for task in tasks %}
+    <li>
+      {{ task.title }}
+
+      <form method="post" action="{% url 'update_status' task.id %}" style="display:inline">
+        {% csrf_token %}
+        <select name="status">
+          {% for value, label in task.STATUS_CHOICES %}
+            <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Update</button>
+      </form>
+
+      <form method="post" action="{% url 'delete_task' task.id %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    </li>
+  {% empty %}
+    <li>No tasks yet.</li>
+  {% endfor %}
 </ul>
