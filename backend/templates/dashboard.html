@@ -1,15 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
 <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Log out</button>
+  {% csrf_token %}
+  <button type="submit">Log out</button>
 </form>
 
+<h1>My Tasks</h1>
+
+<!-- Add a new task -->
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Add task</button>
+</form>
 
 <ul>
   {% for task in tasks %}
     <li>
-      {{ task.title }}
+      <span class="title">{{ task.title }}</span>
 
-      <form method="post" action="{% url 'update_status' task.id %}" style="display:inline">
+      <form method="post" action="{% url 'update_status' task.id %}">
         {% csrf_token %}
         <select name="status">
           {% for value, label in task.STATUS_CHOICES %}
@@ -19,12 +31,14 @@
         <button type="submit">Update</button>
       </form>
 
-      <form method="post" action="{% url 'delete_task' task.id %}" style="display:inline">
+      <form method="post" action="{% url 'delete_task' task.id %}">
         {% csrf_token %}
-        <button type="submit">Delete</button>
+        <button type="submit" class="delete">Delete</button>
       </form>
     </li>
   {% empty %}
     <li>No tasks yet.</li>
   {% endfor %}
 </ul>
+
+{% endblock %}

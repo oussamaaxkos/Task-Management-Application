@@ -25,6 +25,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", dashboard, name="dashboard"),
     path("tasks/<int:task_id>/status/", update_status, name="update_status"),
-    path("task/<int:task_id>/delete/", delete_task, name="delet_task"),
+    path("task/<int:task_id>/delete/", delete_task, name="delete_task"),
     path("accounts/", include("accounts.urls")),
 ]
