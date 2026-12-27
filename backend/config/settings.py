@@ -151,3 +151,16 @@ if os.environ.get("HTTPS") == "True":
     CSRF_COOKIE_SECURE = True
 
 MEDIA_ROOT = BASE_DIR / "media"
+
+if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+                "region_name": "eu-north-1",
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
