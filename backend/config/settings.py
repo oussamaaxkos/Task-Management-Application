@@ -149,3 +149,5 @@ if os.environ.get("HTTPS") == "True":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+MEDIA_ROOT = BASE_DIR / "media"
