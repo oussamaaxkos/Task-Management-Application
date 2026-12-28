@@ -2,14 +2,14 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.models import Profile
 
 from .forms import TaskForm
-from .models import Invitation, Task
+from .models import Invitation, Message, Task
 
 
 def visible_tasks(user):
@@ -106,3 +106,35 @@ def user_photo(request, user_id):
     response = FileResponse(profile.photo.open("rb"))
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+def message_data(message):
+    return {
+        "id": message.id,
+        "author": message.author.username,
+        "text": message.text,
+        "time": message.created_at.strftime("%d %b %H:%M"),
+    }
+
+
+@login_required
+def chat(request, task_id):
+    # Only the owner and members who accepted can open the chat
+    task = get_object_or_404(visible_tasks(request.user), id=task_id)
+    if request.method == "POST":
+        text = request.POST.get("text", "").strip()[:1000]
+        if text:
+            Message.objects.create(task=task, author=request.user, text=text)
+        return redirect("chat", task_id=task.id)
+    latest = task.messages.select_related("author").order_by("-id")[:100]
+    history = [message_data(m) for m in reversed(latest)]
+    return render(request, "chat.html", {"task": task, "history": history})
+
+
+@login_required
+def chat_messages(request, task_id):
+    task = get_object_or_404(visible_tasks(request.user), id=task_id)
+    after = request.GET.get("after", "0")
+    after = int(after) if after.isdecimal() else 0
+    new = task.messages.filter(id__gt=after).select_related("author")[:100]
+    return JsonResponse({"messages": [message_data(m) for m in new]})
