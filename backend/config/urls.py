@@ -21,10 +21,15 @@ from tasks.views import dashboard, update_status, delete_task
 
 from django.urls import include, path
 
+from tasks.views import dashboard, delete_task, invite, update_status
+from tasks.views import respond_invitation
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", dashboard, name="dashboard"),
     path("tasks/<int:task_id>/status/", update_status, name="update_status"),
     path("task/<int:task_id>/delete/", delete_task, name="delete_task"),
     path("accounts/", include("accounts.urls")),
+    path("tasks/<int:task_id>/invite/", invite, name="invite"),
+    path("invitations/<int:invitation_id>/", respond_invitation, name="respond_invitation"),
 ]

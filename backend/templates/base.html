@@ -33,7 +33,12 @@
           <span>{{ user.username }}</span>
         </a>
       </header>
-      <main class="page">{% block content %}{% endblock %}</main>
+            <main class="page">
+        {% for message in messages %}
+          <p class="message {{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
     </div>
   </div>
 {% else %}

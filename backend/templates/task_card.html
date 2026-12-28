@@ -17,6 +17,11 @@
           {% csrf_token %}
           <button type="submit" class="danger">Delete</button>
         </form>
+        <form method="post" action="{% url 'invite' task.id %}">
+          {% csrf_token %}
+          <input type="text" name="username" placeholder="Username" aria-label="Username to invite" required>
+          <button type="submit">Invite</button>
+        </form>
       </div>
     </details>
   </div>
