@@ -13,18 +13,44 @@
           </select>
           <noscript><button type="submit">Update</button></noscript>
         </form>
-        <form method="post" action="{% url 'delete_task' task.id %}" data-confirm="Delete this task?">
-          {% csrf_token %}
-          <button type="submit" class="danger">Delete</button>
-        </form>
-        <form method="post" action="{% url 'invite' task.id %}">
-          {% csrf_token %}
-          <input type="text" name="username" placeholder="Username" aria-label="Username to invite" required>
-          <button type="submit">Invite</button>
-        </form>
+        {% if task.owner == user %}
+          <form method="post" action="{% url 'invite' task.id %}">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" aria-label="Username to invite" required>
+            <button type="submit">Invite</button>
+          </form>
+          <form method="post" action="{% url 'delete_task' task.id %}" data-confirm="Delete this task?">
+            {% csrf_token %}
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        {% endif %}
       </div>
     </details>
   </div>
+
+  <div class="people">
+    <span class="face" title="{{ task.owner.username }} (owner)">{{ task.owner.username|first|upper }}<img src="{% url 'user_photo' task.owner.id %}" alt="" onerror="this.remove()" draggable="false"></span>
+    {% for member in task.invitations.all %}
+      {% if member.accepted %}
+        <span class="face" title="{{ member.invited_user.username }}">{{ member.invited_user.username|first|upper }}<img src="{% url 'user_photo' member.invited_user.id %}" alt="" onerror="this.remove()" draggable="false"></span>
+      {% else %}
+        <span class="face waiting" title="{{ member.invited_user.username }} (waiting)">{{ member.invited_user.username|first|upper }}</span>
+      {% endif %}
+    {% endfor %}
+    {% if task.owner == user %}
+      <details class="quick-invite">
+        <summary class="face add" aria-label="Invite someone">+</summary>
+        <div class="menu">
+          <form method="post" action="{% url 'invite' task.id %}">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Username" aria-label="Username to invite" required>
+            <button type="submit">Invite</button>
+          </form>
+        </div>
+      </details>
+    {% endif %}
+  </div>
+
   <div class="card-bottom">
     <time>{{ task.created_at|date:"d M Y" }}</time>
     <span class="pill">{{ task.get_status_display }}</span>

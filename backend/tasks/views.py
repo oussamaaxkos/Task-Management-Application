@@ -1,20 +1,24 @@
-from django.shortcuts import redirect, render
-from django.contrib.auth.decorators import login_required
-
-from .forms import TaskForm
-from .models import Task
-
-from django.views.decorators.http import require_POST
-from django.shortcuts import get_object_or_404
-
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.db.models import Q
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from .models import Invitation
+from accounts.models import Profile
 
-# Create your views here.
+from .forms import TaskForm
+from .models import Invitation, Task
 
-@login_required(login_url="/admin/login/")
+
+def visible_tasks(user):
+    """Tasks the user owns, plus tasks whose invitation they accepted."""
+    shared = Invitation.objects.filter(invited_user=user, accepted=True).values("task_id")
+    return Task.objects.filter(Q(owner=user) | Q(id__in=shared))
+
+
+@login_required
 def dashboard(request):
     if request.method == "POST":
         form = TaskForm(request.POST)
@@ -23,24 +27,28 @@ def dashboard(request):
             task.owner = request.user
             task.save()
             return redirect("dashboard")
-
     else:
         form = TaskForm()
 
-    tasks = Task.objects.filter(owner=request.user)
+    tasks = (
+        visible_tasks(request.user)
+        .select_related("owner")
+        .prefetch_related("invitations__invited_user")
+    )
     invitations = request.user.invitations.filter(accepted=False).select_related("task__owner")
-    return render(request, "dashboard.html", {"tasks":tasks, "form":form, "invitations": invitations})
+    return render(request, "dashboard.html", {"tasks": tasks, "form": form, "invitations": invitations})
 
 
-@login_required(login_url="/admin/login/")
+@login_required
 @require_POST
 def update_status(request, task_id):
-    task = get_object_or_404(Task, id=task_id, owner=request.user)
+    task = get_object_or_404(visible_tasks(request.user), id=task_id)
     status = request.POST.get("status")
     if status in dict(Task.STATUS_CHOICES):
         task.status = status
         task.save()
     return redirect("dashboard")
+
 
 @login_required
 @require_POST
@@ -69,6 +77,7 @@ def invite(request, task_id):
             messages.error(request, f"{user.username} is already invited.")
     return redirect("dashboard")
 
+
 @login_required
 @require_POST
 def respond_invitation(request, invitation_id):
@@ -81,3 +90,19 @@ def respond_invitation(request, invitation_id):
         invitation.delete()
         messages.success(request, "Invitation declined.")
     return redirect("dashboard")
+
+
+@login_required
+def user_photo(request, user_id):
+    """A photo is visible to its owner and to people who share a task with them."""
+    if user_id != request.user.id:
+        mine = visible_tasks(request.user).values("id")
+        theirs = visible_tasks(user_id).values("id")
+        if not Task.objects.filter(id__in=mine).filter(id__in=theirs).exists():
+            raise Http404
+    profile = Profile.objects.filter(user_id=user_id).first()
+    if not profile or not profile.photo:
+        raise Http404
+    response = FileResponse(profile.photo.open("rb"))
+    response["Cache-Control"] = "private, no-store"
+    return response
