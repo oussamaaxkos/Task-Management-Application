@@ -1,46 +1,58 @@
 {% extends "base.html" %}
 
+{% block search %}
+<input type="search" id="search" placeholder="Search tasks" aria-label="Search tasks">
+{% endblock %}
+
 {% block content %}
+<div class="heading">
+  <h1>My Tasks</h1>
+  <button type="button" data-new="pending">+ Create New Task</button>
+</div>
 
-<a href="{% url 'profile' %}">My profile</a>
+<div class="toolbar">
+  <div class="switch" role="group" aria-label="View">
+    <button type="button" data-view="board" class="on">Board</button>
+    <button type="button" data-view="list">List</button>
+  </div>
+  <span class="hint">Drag a card to change its status.</span>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
 
-<form method="post" action="{% url 'logout' %}">
-  {% csrf_token %}
-  <button type="submit">Log out</button>
-</form>
+<div class="board" id="board">
+  <section class="column" data-status="pending">
+    <header><h2>Pending</h2><span class="count"></span><button type="button" class="icon" data-new="pending" aria-label="Add pending task">+</button></header>
+    <div class="cards">
+      {% for task in tasks %}{% if task.status == "pending" %}{% include "task_card.html" %}{% endif %}{% endfor %}
+    </div>
+  </section>
 
-<h1>My Tasks</h1>
+  <section class="column" data-status="in_progress">
+    <header><h2>In Progress</h2><span class="count"></span><button type="button" class="icon" data-new="in_progress" aria-label="Add task in progress">+</button></header>
+    <div class="cards">
+      {% for task in tasks %}{% if task.status == "in_progress" %}{% include "task_card.html" %}{% endif %}{% endfor %}
+    </div>
+  </section>
 
-<!-- Add a new task -->
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Add task</button>
-</form>
+  <section class="column" data-status="completed">
+    <header><h2>Completed</h2><span class="count"></span><button type="button" class="icon" data-new="completed" aria-label="Add completed task">+</button></header>
+    <div class="cards">
+      {% for task in tasks %}{% if task.status == "completed" %}{% include "task_card.html" %}{% endif %}{% endfor %}
+    </div>
+  </section>
+</div>
 
-<ul>
-  {% for task in tasks %}
-    <li>
-      <span class="title">{{ task.title }}</span>
-
-      <form method="post" action="{% url 'update_status' task.id %}">
-        {% csrf_token %}
-        <select name="status">
-          {% for value, label in task.STATUS_CHOICES %}
-            <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit">Update</button>
-      </form>
-
-      <form method="post" action="{% url 'delete_task' task.id %}">
-        {% csrf_token %}
-        <button type="submit" class="delete">Delete</button>
-      </form>
-    </li>
-  {% empty %}
-    <li>No tasks yet.</li>
-  {% endfor %}
-</ul>
-
+<dialog id="new-task" {% if form.errors %}data-open{% endif %}>
+  <form method="post">
+    {% csrf_token %}
+    <h2>New task</h2>
+    {{ form.non_field_errors }}
+    <label>Title {{ form.title }}</label>{{ form.title.errors }}
+    <label>Status {{ form.status }}</label>{{ form.status.errors }}
+    <div class="row">
+      <button type="button" class="outline" data-close>Cancel</button>
+      <button type="submit">Add task</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}

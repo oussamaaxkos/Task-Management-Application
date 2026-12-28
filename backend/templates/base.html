@@ -6,10 +6,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TaskFlow</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body>
-  <main class="container">
-    {% block content %}{% endblock %}
+{% if user.is_authenticated %}
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="logo" href="{% url 'dashboard' %}">◆ TaskFlow</a>
+      <nav>
+        <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == "dashboard" %}class="active"{% endif %}>
+          My Tasks {% if tasks %}<span class="badge">{{ tasks|length }}</span>{% endif %}
+        </a>
+        <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == "profile" %}class="active"{% endif %}>My profile</a>
+      </nav>
+      <form method="post" action="{% url 'logout' %}" class="logout">
+        {% csrf_token %}
+        <button type="submit" class="outline">Log out</button>
+      </form>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        {% block search %}<span></span>{% endblock %}
+        <a class="user" href="{% url 'profile' %}">
+          <span class="avatar-small">{{ user.username|first|upper }}<img src="{% url 'profile_photo' %}" alt="" onerror="this.remove()"></span>
+          <span>{{ user.username }}</span>
+        </a>
+      </header>
+      <main class="page">{% block content %}{% endblock %}</main>
+    </div>
+  </div>
+{% else %}
+  <main class="page auth">
+    <p class="logo">◆ TaskFlow</p>
+    {% block auth %}{% endblock %}
   </main>
+{% endif %}
 </body>
 </html>

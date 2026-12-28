@@ -1,0 +1,27 @@
+<article class="card" draggable="true">
+  <div class="card-top">
+    <p class="title">{{ task.title }}</p>
+    <details>
+      <summary aria-label="Task menu">•••</summary>
+      <div class="menu">
+        <form method="post" action="{% url 'update_status' task.id %}" class="status-form">
+          {% csrf_token %}
+          <select name="status" aria-label="Status">
+            {% for value, label in task.STATUS_CHOICES %}
+              <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit">Update</button></noscript>
+        </form>
+        <form method="post" action="{% url 'delete_task' task.id %}" data-confirm="Delete this task?">
+          {% csrf_token %}
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </div>
+    </details>
+  </div>
+  <div class="card-bottom">
+    <time>{{ task.created_at|date:"d M Y" }}</time>
+    <span class="pill">{{ task.get_status_display }}</span>
+  </div>
+</article>
