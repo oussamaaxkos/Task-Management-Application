@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="chat">
+  <div class="heading">
+    <h1>{{ task.title }}</h1>
+    <a href="{% url 'dashboard' %}">← Back to tasks</a>
+  </div>
+
+  <div id="messages" class="messages" data-url="{% url 'chat_messages' task.id %}" data-me="{{ user.username }}">
+    {% for m in history %}
+      <div class="bubble {% if m.author == user.username %}mine{% endif %}" data-id="{{ m.id }}">
+        <small>{{ m.author }} · {{ m.time }}</small>
+        <p>{{ m.text }}</p>
+      </div>
+    {% endfor %}
+  </div>
+  <p id="chat-error" class="error" role="alert" hidden></p>
+
+  <form method="post" id="chat-form" class="chat-form">
+    {% csrf_token %}
+    <input type="text" name="text" placeholder="Write a message" aria-label="Message" maxlength="1000" autocomplete="off" required>
+    <button type="submit">Send</button>
+  </form>
+</div>
+<script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}

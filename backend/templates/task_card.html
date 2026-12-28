@@ -37,6 +37,11 @@
         <span class="face waiting" title="{{ member.invited_user.username }} (waiting)">{{ member.invited_user.username|first|upper }}</span>
       {% endif %}
     {% endfor %}
+    {% if task.owner != user %}
+      <a class="chat-link" href="{% url 'chat' task.id %}" draggable="false">Chat</a>
+    {% else %}
+      {% for member in task.invitations.all %}{% if member.accepted %}{% ifchanged task.id %}<a class="chat-link" href="{% url 'chat' task.id %}" draggable="false">Chat</a>{% endifchanged %}{% endif %}{% endfor %}
+    {% endif %}
     {% if task.owner == user %}
       <details class="quick-invite">
         <summary class="face add" aria-label="Invite someone">+</summary>
