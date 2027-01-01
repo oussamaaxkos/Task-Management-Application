@@ -17,7 +17,8 @@ A task management web app built with Django and deployed on AWS with Docker.
 - Register, log in and log out
 - Create and delete tasks
 - Update task status: Pending, In Progress, Completed
-- Each user sees only their own tasks
+- Share tasks with other users
+- Receive real-time in-app notifications when a shared task status changes, with unread notifications saved for later
 
 ## Technologies
 
@@ -26,7 +27,8 @@ A task management web app built with Django and deployed on AWS with Docker.
 | Backend | Python 3.12, Django 5.2 |
 | Frontend | HTML, CSS |
 | Database | PostgreSQL 17 |
-| Servers | Nginx, Gunicorn |
+| Servers | Nginx, Gunicorn, Daphne, Django Channels |
+| Realtime messaging | Redis |
 | Containers | Docker, Docker Compose |
 | Cloud | AWS EC2 (Ubuntu), Elastic IP |
 | HTTPS | Let's Encrypt (Certbot), DuckDNS |
