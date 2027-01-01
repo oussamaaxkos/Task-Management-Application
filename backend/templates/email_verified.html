@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block auth %}
+<div class="box">
+  <h1>Email verified</h1>
+  <p>Your account is active. You can now log in.</p>
+  <a href="{% url 'login' %}">Log in</a>
+</div>
+{% endblock %}

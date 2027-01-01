@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block auth %}
+<div class="box">
+  <h1>Resend verification email</h1>
+  {% if sent %}
+    <p>If an inactive account uses that email address, a verification link has been sent.</p>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Resend email</button>
+    </form>
+  {% endif %}
+  <a href="{% url 'login' %}">Back to log in</a>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block auth %}
+<div class="box">
+  <h1>Verification link invalid</h1>
+  <p>This link is invalid, expired, or has already been used.</p>
+  <a href="{% url 'resend_verification' %}">Request another verification email</a>
+</div>
+{% endblock %}

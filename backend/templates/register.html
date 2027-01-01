@@ -3,11 +3,17 @@
 {% block auth %}
 <div class="box">
   <h1>Register</h1>
+  {% if email_sent %}
+    <p>We sent a verification link to your email address. Follow that link to activate your account before logging in.</p>
+    <a href="{% url 'resend_verification' %}">Didn't receive the email? Resend it</a>
+  {% else %}
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Create account</button>
   </form>
+  <p><a href="{% url 'resend_verification' %}">Need another verification email?</a></p>
+  {% endif %}
   <a href="{% url 'login' %}">I already have an account</a>
 </div>
 {% endblock %}
