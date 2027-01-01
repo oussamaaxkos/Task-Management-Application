@@ -4,12 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from accounts.models import Profile
 
 from .forms import TaskForm
 from .models import Invitation, Message, Task
+from .notifications import notify_task_status_changed
 
 
 def visible_tasks(user):
@@ -44,10 +45,38 @@ def dashboard(request):
 def update_status(request, task_id):
     task = get_object_or_404(visible_tasks(request.user), id=task_id)
     status = request.POST.get("status")
-    if status in dict(Task.STATUS_CHOICES):
+    if status in dict(Task.STATUS_CHOICES) and status != task.status:
         task.status = status
         task.save()
+        notify_task_status_changed(task, request.user, status)
     return redirect("dashboard")
+
+
+@login_required
+@require_GET
+def notification_list(request):
+    notifications = request.user.task_notifications.all()[:20]
+    return JsonResponse(
+        {
+            "notifications": [
+                {
+                    "id": notification.id,
+                    "message": notification.message,
+                    "created_at": notification.created_at.strftime("%d %b %H:%M"),
+                    "is_read": notification.is_read,
+                }
+                for notification in notifications
+            ],
+            "unread_count": request.user.task_notifications.filter(is_read=False).count(),
+        }
+    )
+
+
+@login_required
+@require_POST
+def mark_notifications_read(request):
+    request.user.task_notifications.filter(is_read=False).update(is_read=True)
+    return JsonResponse({"unread_count": 0})
 
 
 @login_required
