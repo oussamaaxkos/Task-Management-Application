@@ -114,3 +114,145 @@ document.addEventListener("click", (event) => {
     if (!menu.contains(event.target)) menu.open = false;
   });
 });
+
+const notificationToast = document.getElementById("notification-toast");
+const notificationButton = document.getElementById("notification-button");
+if (notificationToast && notificationButton) {
+  const notificationPanel = document.getElementById("notification-panel");
+  const notificationList = document.getElementById("notification-list");
+  const notificationCount = document.getElementById("notification-count");
+  const notificationError = document.getElementById("notification-error");
+  const notificationsUrl = notificationButton.dataset.listUrl;
+  const markReadUrl = notificationButton.dataset.readUrl;
+  const csrfToken = document.querySelector(".logout [name=csrfmiddlewaretoken]")?.value;
+  let notifications = [];
+  let unreadCount = 0;
+  let hideTimer;
+
+  function renderNotifications() {
+    notificationList.replaceChildren();
+    if (notifications.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "notification-empty";
+      empty.textContent = "No notifications yet.";
+      notificationList.append(empty);
+      return;
+    }
+
+    notifications.forEach((notification) => {
+      const item = document.createElement("li");
+      item.className = notification.is_read ? "notification-item" : "notification-item unread";
+      item.textContent = notification.message;
+      if (notification.created_at) {
+        const time = document.createElement("time");
+        time.textContent = notification.created_at;
+        item.append(time);
+      }
+      notificationList.append(item);
+    });
+  }
+
+  function renderUnreadCount() {
+    notificationCount.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    notificationCount.hidden = unreadCount === 0;
+  }
+
+  function showNotificationError() {
+    notificationError.textContent = "Notifications couldn't be loaded. Please try again.";
+    notificationError.hidden = false;
+  }
+
+  function showNotificationToast(message) {
+    notificationToast.textContent = message;
+    notificationToast.hidden = false;
+    window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => {
+      notificationToast.hidden = true;
+    }, 6000);
+  }
+
+  async function loadNotifications(announceNew = false) {
+    const response = await fetch(notificationsUrl, { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("Unable to load notifications");
+    const data = await response.json();
+    const knownIds = new Set(notifications.map((notification) => notification.id));
+    const newNotifications = data.notifications.filter(
+      (notification) => !knownIds.has(notification.id),
+    );
+    notifications = data.notifications;
+    unreadCount = data.unread_count;
+    notificationError.hidden = true;
+    renderNotifications();
+    renderUnreadCount();
+
+    if (announceNew && newNotifications.length && notificationPanel.hidden) {
+      showNotificationToast(newNotifications[0].message);
+    }
+  }
+
+  async function markNotificationsRead() {
+    const response = await fetch(markReadUrl, {
+      method: "POST",
+      headers: { "X-CSRFToken": csrfToken },
+    });
+    if (!response.ok) throw new Error("Unable to mark notifications as read");
+    unreadCount = 0;
+    notificationError.hidden = true;
+    notifications = notifications.map((notification) => ({ ...notification, is_read: true }));
+    renderNotifications();
+    renderUnreadCount();
+  }
+
+  function connectNotifications() {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const socket = new WebSocket(`${protocol}//${window.location.host}/ws/notifications/`);
+
+    socket.addEventListener("message", (event) => {
+      const notification = JSON.parse(event.data);
+      if (!notifications.some((existing) => existing.id === notification.id)) {
+        notifications.unshift(notification);
+        notifications = notifications.slice(0, 20);
+        unreadCount += 1;
+        renderNotifications();
+        renderUnreadCount();
+      }
+      showNotificationToast(notification.message);
+    });
+
+    socket.addEventListener("close", () => {
+      window.setTimeout(connectNotifications, 3000);
+    });
+  }
+
+  notificationButton.addEventListener("click", async () => {
+    const shouldOpen = notificationPanel.hidden;
+    notificationPanel.hidden = !shouldOpen;
+    notificationButton.setAttribute("aria-expanded", String(shouldOpen));
+    if (shouldOpen && unreadCount > 0) {
+      try {
+        await markNotificationsRead();
+      } catch {
+        showNotificationError();
+      }
+    }
+  });
+
+  document.getElementById("notification-close").addEventListener("click", () => {
+    notificationPanel.hidden = true;
+    notificationButton.setAttribute("aria-expanded", "false");
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!notificationPanel.contains(event.target) && !notificationButton.contains(event.target)) {
+      notificationPanel.hidden = true;
+      notificationButton.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  loadNotifications()
+    .catch(showNotificationError)
+    .finally(connectNotifications);
+  window.setInterval(() => {
+    loadNotifications(true).catch(showNotificationError);
+  }, 15000);
+}
