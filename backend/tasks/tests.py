@@ -1,6 +1,7 @@
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.contrib.auth import get_user_model
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -10,7 +11,8 @@ from .models import Invitation, Notification, Task
 @override_settings(
     CHANNEL_LAYERS={
         "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}
-    }
+    },
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
 )
 class DashboardTest(TestCase):
     def test_login_is_required(self):
@@ -21,7 +23,9 @@ class DashboardTest(TestCase):
         user_model = get_user_model()
         owner = user_model.objects.create_user(username="owner", password="password")
         collaborator = user_model.objects.create_user(
-            username="collaborator", password="password"
+            username="collaborator",
+            email="collaborator@example.com",
+            password="password",
         )
         task = Task.objects.create(title="Prepare report", owner=owner)
         Invitation.objects.create(task=task, invited_user=collaborator, accepted=True)
@@ -45,6 +49,9 @@ class DashboardTest(TestCase):
             'owner changed "Prepare report" to Completed.',
         )
         self.assertEqual(event["id"], Notification.objects.get(recipient=collaborator).id)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["collaborator@example.com"])
+        self.assertIn("to Completed", mail.outbox[0].body)
 
     def test_notification_list_and_mark_read_are_user_scoped(self):
         user_model = get_user_model()

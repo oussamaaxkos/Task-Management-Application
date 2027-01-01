@@ -14,11 +14,14 @@ A task management web app built with Django and deployed on AWS with Docker.
 
 ## Features
 
-- Register, log in and log out
+- Register, log in with email, and log out
+- Require email verification to activate new accounts
+- Reset passwords through email
 - Create and delete tasks
 - Update task status: Pending, In Progress, Completed
 - Share tasks with other users
 - Receive real-time in-app notifications when a shared task status changes, with unread notifications saved for later
+- Email collaborators when a shared task status changes
 
 ## Technologies
 
@@ -49,6 +52,11 @@ POSTGRES_PASSWORD=choose-a-password
 DJANGO_SECRET_KEY=choose-a-long-random-text
 DEBUG=False
 ALLOWED_HOSTS=localhost,127.0.0.1
+SMTP_EMAIL=your-gmail-address@gmail.com
+SMTP_SECRET_KEY=your-16-character-google-app-password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USE_TLS=True
 ```
 
 4. Start the app:
@@ -58,6 +66,8 @@ docker compose up --build
 ```
 
 5. Open http://localhost
+
+New accounts stay inactive until the user follows the verification link sent by email. Configure `SMTP_EMAIL` and `SMTP_SECRET_KEY` with the Gmail account and its app password. Keep `.env` private and never commit the app password.
 
 ## Deployment
 
