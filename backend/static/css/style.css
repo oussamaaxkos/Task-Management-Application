@@ -22,6 +22,20 @@ button.danger { background: #fff; color: #dc2626; border-color: #fca5a5; }
 
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 28px; border-bottom: 1px solid #e5e5e5; }
 #search { width: 320px; min-width: 0; }
+.notification-menu { position: relative; margin-left: auto; }
+button.notification-button { position: relative; display: grid; place-items: center; width: 42px; height: 42px; padding: 8px; border: 1px solid #d4d4d4; background: #fff; color: #0a0a0a; }
+.notification-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.notification-count { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 0.72rem; line-height: 19px; text-align: center; }
+.notification-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 20; width: min(360px, calc(100vw - 32px)); max-height: 420px; overflow: auto; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.14); }
+.notification-panel-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e5e5e5; }
+.notification-panel-header h2 { margin: 0; font-size: 1rem; }
+button.notification-close { padding: 0 6px; border: 0; background: transparent; color: #666; font-size: 1.4rem; }
+.notification-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.notification-item { padding: 12px 14px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+.notification-item.unread { background: #f3f7ff; }
+.notification-item time { display: block; margin-top: 5px; color: #666; font-size: 0.75rem; }
+.notification-empty, .notification-error { margin: 0; padding: 14px; color: #666; font-size: 0.9rem; }
+.notification-error { color: #b91c1c; }
 .user { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; }
 .avatar-small { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #0a0a0a; color: #fff; overflow: hidden; }
 .avatar-small img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -91,6 +105,7 @@ dialog label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 1
 .menu form { display: flex; flex-direction: column; gap: 6px; }
 .message { padding: 10px 14px; border-radius: 8px; border: 1px solid #15803d; color: #15803d; }
 .message.error { border-color: #b91c1c; color: #b91c1c; }
+.notification-toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; max-width: min(420px, calc(100vw - 32px)); padding: 14px 18px; border: 1px solid #0a0a0a; border-radius: 10px; background: #0a0a0a; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
 .invitation { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 12px; border: 1px solid #0a0a0a; border-radius: 10px; }
 .people { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 12px; }
 .face { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #0a0a0a; color: #fff; font-size: 0.8rem; overflow: hidden; }
