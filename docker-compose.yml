@@ -11,6 +11,15 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   web:
     build: ./backend
     env_file: .env
@@ -21,6 +30,21 @@ services:
       - static_data:/app/staticfiles
     depends_on:
       db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  websocket:
+    build: ./backend
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "config.asgi:application"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   nginx:
@@ -33,6 +57,7 @@ services:
       - static_data:/static:ro
     depends_on:
       - web
+      - websocket
 
 volumes:
   postgres_data:
