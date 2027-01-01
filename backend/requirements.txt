@@ -3,3 +3,5 @@ psycopg[binary]>=3.2,<4
 gunicorn>=23
 Pillow>=11
 django-storages[s3]>=1.14
+channels[daphne]>=4.2,<5
+channels-redis>=4.2,<5
